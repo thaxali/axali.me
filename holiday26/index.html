@@ -97,6 +97,7 @@ a{color:inherit;text-decoration:none}
 
 .sec-head{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--hair-c);padding-bottom:var(--hairgap);margin:var(--gap) 0 var(--wide)}
 .sec-head h2{font:400 var(--t-h2)/1.2 var(--sans);letter-spacing:var(--track)}
+.spoil{display:inline-flex;align-items:center;gap:10px;background:none;border:0;padding:6px 0;cursor:pointer;font:600 var(--t-meta)/1 var(--sans);letter-spacing:.02em;color:var(--t2)}.spoil:hover{color:var(--t1)}.spoil:focus-visible{outline:2px solid var(--anchor);outline-offset:4px;border-radius:999px}.spoil .sw{position:relative;width:40px;height:24px;border-radius:999px;background:var(--edge-strong);transition:background var(--quick) var(--ease);flex:none}.spoil .sw i{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--ground);transition:transform var(--quick) var(--ease)}.spoil[aria-checked="true"]{color:var(--t1)}.spoil[aria-checked="true"] .sw{background:var(--anchor)}.spoil[aria-checked="true"] .sw i{transform:translateX(16px)}.card.spoiled .row .meta{color:var(--anchor)}#spoil{border:0;padding:0;margin:auto;background:var(--ground);color:var(--t1);width:min(calc(100vw - 32px),480px);border-radius:4px}#spoil::backdrop{background:rgb(16 16 16/.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}#spoil .sp-box{padding:32px 28px 28px;display:grid;gap:14px}#spoil .sp-k{font:600 13px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--anchor)}#spoil h2{font:500 34px/1.1 var(--serif);letter-spacing:-.01em}#spoil p#spoil-p{font:400 19px/1.35 var(--serif);color:var(--t2)}#spoil .sp-act{display:grid;gap:10px;margin-top:10px}#spoil .sp-act button{font:600 16px/1.2 var(--sans);padding:15px 18px;border-radius:999px;cursor:pointer;min-height:48px}#spoil .sp-yes{background:var(--t1);color:var(--ground);border:0}#spoil .sp-no{background:none;color:var(--t1);border:1px solid var(--edge-strong)}#spoil .sp-act button:focus-visible{outline:2px solid var(--anchor);outline-offset:3px}@media (max-width:520px){.spoil{font-size:13px;gap:8px}}
 .count{font-family:var(--mono);font-weight:300;font-size:max(9px,.34em);letter-spacing:.04em;line-height:0;vertical-align:baseline;position:relative;top:-1.45em;margin-left:.3em;color:var(--t3)}
 
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--wide) var(--step)}
@@ -207,11 +208,12 @@ a{color:inherit;text-decoration:none}
 <p class="next" id="next" role="timer" hidden>Next gift unlocks in <time id="next-t">00:00:00</time></p>
 
 </section>
-<section class="wrap"><div class="sec-head"><h2>Gifts<span class="count" id="cnt"></span></h2></div>
+<section class="wrap"><div class="sec-head"><h2>Gifts<span class="count" id="cnt"></span></h2><button class="spoil" id="spoil-btn" type="button" role="switch" aria-checked="false"><span class="sw" aria-hidden="true"><i></i></span>Spoiler mode</button></div>
 <div class="progress" id="prog" role="progressbar" aria-valuemin="1" aria-valuemax="30"><div class="ticks"><div class="off"></div><div class="on"></div></div><div class="marks" aria-hidden="true"></div><div class="lens" aria-hidden="true"><b></b></div></div>
 <div class="grid" id="grid"></div></section>
 </main>
 <footer class="ft wrap"><p>As an Amazon Associate I earn from qualifying purchases.</p><button class="made-open" type="button" aria-haspopup="dialog">How this was made</button></footer>
+<dialog id="spoil" aria-labelledby="spoil-h" aria-describedby="spoil-p"><form method="dialog" class="sp-box"><p class="sp-k">Spoiler alert</p><h2 id="spoil-h">Peek at all 30 gifts?</h2><p id="spoil-p">The fun of an advent calendar is the wait. Spoiler mode shows every gift now, including the ones that haven&rsquo;t unlocked yet.</p><div class="sp-act"><button value="yes" class="sp-yes" type="submit">I really need the inspiration to shop</button><button value="no" class="sp-no" type="submit" autofocus>Keep the surprise</button></div></form></dialog>
 <dialog id="made" aria-labelledby="made-h"><div class="box"><button class="x" type="button" aria-label="Close">&times;</button>
 <div class="ab" data-ground="paper"><article class="lbl">
 <div class="hd"><div class="head"><h1 id="made-h">How this was made</h1>
@@ -261,13 +263,21 @@ if(!cur)pr.querySelector('.lens').style.display='none';
 draw();try{new ResizeObserver(draw).observe(pr)}catch(e){addEventListener('resize',draw)}
 document.getElementById('cnt').textContent=pad(cur);
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-document.getElementById('grid').innerHTML=GIFTS.map(g=>{
-  const on=g.date<=t;
+let SPOIL=false;try{SPOIL=localStorage.getItem('hg26-spoil')==='1'}catch(e){}
+function render(){document.getElementById('grid').innerHTML=GIFTS.map(g=>{
+  const real=g.date<=t,on=real||SPOIL;
   if(!on)return `<div class="card locked"><div class="img"><span class="day">${pad(g.day)}</span></div><div class="nm">Day ${pad(g.day)}</div><div class="row"><span class="meta">Unlocks ${fmt(g.date)}</span></div></div>`;
   const nm=g.name?esc(g.name):`Gift ${pad(g.day)}`;
   const buy=g.link?`<a class="buy" href="${esc(g.link)}" target="_blank" rel="sponsored noopener" aria-label="Buy ${nm} on Amazon (affiliate link)"><i class="amz" aria-hidden="true"></i>Buy <svg aria-hidden="true"><use href="#i-out"/></svg></a>`:'';
-  return `<div class="card"><div class="img${g.img?' ph':''}${g.pad?' pad':''}">${g.img?`<img src="${g.img}" alt="" loading="lazy">`:''}<span class="day">${pad(g.day)}</span></div><div class="nm">${nm}</div>${g.line?`<p class="ln">${esc(g.line)}</p>`:''}<div class="row"><span class="meta">Day ${pad(g.day)} &middot; ${fmt(g.date)}</span>${buy}</div></div>`;
-}).join('');
+  return `<div class="card${real?'':' spoiled'}"><div class="img${g.img?' ph':''}${g.pad?' pad':''}">${g.img?`<img src="${g.img}" alt="" loading="lazy">`:''}<span class="day">${pad(g.day)}</span></div><div class="nm">${nm}</div>${g.line?`<p class="ln">${esc(g.line)}</p>`:''}<div class="row"><span class="meta">${real?`Day ${pad(g.day)} &middot; ${fmt(g.date)}`:`Unlocks ${fmt(g.date)}`}</span>${buy}</div></div>`;
+}).join('');}
+render();
+(function(){try{var b=document.getElementById('spoil-btn'),d=document.getElementById('spoil');if(!b)return;
+function set(v){SPOIL=v;b.setAttribute('aria-checked',v?'true':'false');try{v?localStorage.setItem('hg26-spoil','1'):localStorage.removeItem('hg26-spoil')}catch(e){}render()}
+b.setAttribute('aria-checked',SPOIL?'true':'false');
+b.addEventListener('click',function(){if(SPOIL){set(false);return}if(d&&d.showModal){d.returnValue='';d.showModal()}else if(confirm('Peek at all 30 gifts?'))set(true)});
+if(d){d.addEventListener('close',function(){if(d.returnValue==='yes')set(true);b.focus()});d.addEventListener('click',function(e){if(e.target===d)d.close('no')})}
+}catch(e){}})();
 (function(){try{var d=document.getElementById('made'),b=document.querySelector('.made-open');if(!d||!b||!d.showModal)return;
 b.addEventListener('click',function(){d.showModal()});
 d.querySelector('.x').addEventListener('click',function(){d.close()});
@@ -285,5 +295,6 @@ d.addEventListener('close',function(){b.focus()});}catch(e){}})();
   tick();el.hidden=false;setInterval(tick,1000);
 }catch(e){}})();
 </script>
+<script src="https://app.seenalabs.io/widget/seena.js" data-site-id="1f462072-184a-4fa3-8957-6a6dae94ad75"></script>
 </body>
 </html>
