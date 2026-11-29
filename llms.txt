@@ -14,6 +14,9 @@
 ## Writing
 - [Everything is Designed](https://axali.substack.com): Newsletter on AI, design, systems, creativity, and behavior.
 
+## Guides
+- [The 2026 Holiday Designer Gift Guide](https://axali.me/holiday26/): 30 well-designed holiday gifts for designers and design lovers, picked by Dr. Ax Ali. Advent-style: a new gift unlocks every day through December 24, 2026. Product links are Amazon affiliate links.
+
 ## Research
 - [Google Scholar](https://scholar.google.com/citations?user=6xqfyO8AAAAJ): 20+ peer-reviewed publications in HCI, accessibility, and adaptive interfaces.
 - Thesis: Distributed Interaction Design (University of Washington, advised by Prof. Jake Wobbrock).
