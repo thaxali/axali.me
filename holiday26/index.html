@@ -296,5 +296,18 @@ d.addEventListener('close',function(){b.focus()});}catch(e){}})();
 }catch(e){}})();
 </script>
 <script src="https://app.seenalabs.io/widget/seena.js" data-site-id="1f462072-184a-4fa3-8957-6a6dae94ad75"></script>
+<script>/* axali.me visit attribution: keeps the landing UTMs + referrer for 30 min across pages and passes them to Seena */(function(){try{
+var K='axali_attr',now=Date.now(),s=null,keys=['utm_source','utm_medium','utm_campaign','utm_content','utm_term'];
+try{s=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}
+if(s&&now-(s.ts||0)>18e5)s=null;
+var q=new URLSearchParams(location.search),t={},has=false;
+keys.forEach(function(k){var v=q.get(k);if(v){t[k]=v.slice(0,120);has=true}});
+var ref='';try{if(document.referrer){var r=new URL(document.referrer);if(r.host!==location.host)ref=r.origin}}catch(e){}
+if(has||!s){s=t;s.landing_page=location.pathname;s.landing_referrer=ref}
+s.ts=now;try{localStorage.setItem(K,JSON.stringify(s))}catch(e){}
+var p={};keys.concat(['landing_page','landing_referrer']).forEach(function(k){if(s[k])p[k]=String(s[k])});
+if(!Object.keys(p).length)return;
+(window.SeenaReady=window.SeenaReady||[]).push(function(){try{window.Seena&&window.Seena.setCustomData&&window.Seena.setCustomData(p)}catch(e){}});
+}catch(e){}})();</script>
 </body>
 </html>
